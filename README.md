@@ -89,7 +89,7 @@ python -m src.ingestion --force --no-cache
 ```
 
 ### Automated Weekly Updates (GitHub Actions)
-[`.github/workflows/update-data.yml`](.github/workflows/update-data.yml) runs automatically every **Monday at 10:00 UTC** (and can be triggered manually from the **Actions** tab via **Run workflow**). It uses GitHub's built-in `GITHUB_TOKEN` (no extra secrets required), skips local cache/log files, verifies CSV integrity and unit tests, and commits changes only under `data/*.csv`.
+[`.github/workflows/update-data.yml`](.github/workflows/update-data.yml) runs automatically every **Monday at 7:00 AM UTC-7 (14:00 UTC)** (and can be triggered manually from the **Actions** tab via **Run workflow**). It uses GitHub's built-in `GITHUB_TOKEN` (no extra secrets required), skips local cache/log files, verifies CSV integrity and unit tests, and commits changes only under `data/*.csv`.
 
 ### Adding a New City
 1. Add the city's `latitude`, `longitude`, and `timezone` entry to `CITIES` in `src/ingestion.py`.

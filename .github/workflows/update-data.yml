@@ -2,8 +2,8 @@ name: Update Weather Data
 
 on:
   schedule:
-    # Run weekly every Monday at 10:00 UTC
-    - cron: "0 10 * * 1"
+    # Run weekly every Monday at 14:00 UTC (7:00 AM UTC-7 / Victoria, BC)
+    - cron: "0 14 * * 1"
   workflow_dispatch:
     inputs:
       force:
