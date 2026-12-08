@@ -2,10 +2,13 @@ import pytest
 import pandas as pd
 import numpy as np
 from src.statistics import (
+    calculate_annual_summary,
     calculate_climatology,
     calculate_rolling_anomalies,
     calculate_monthly_precipitation_comparison,
-    calculate_hot_days
+    calculate_hot_days,
+    compare_years,
+    get_partial_months,
 )
 
 @pytest.fixture
@@ -94,3 +97,78 @@ def test_calculate_hot_days(sample_weather_data):
     # The end of the series (late 2022) has temps > 24.5, so they must be counted.
     total_hot_days_2022 = hot_days.loc[2022].sum()
     assert total_hot_days_2022 > 0
+
+def test_calculate_rolling_anomalies_empty_target_year(sample_weather_data):
+    baseline_years = [2020, 2021]
+    climatology = calculate_climatology(sample_weather_data, baseline_years)
+    
+    # Target year 1990 is not present in sample_weather_data
+    anomalies = calculate_rolling_anomalies(sample_weather_data, 1990, climatology, window=7)
+    assert anomalies.empty
+
+def test_calculate_monthly_precipitation_comparison_empty_target(sample_weather_data):
+    baseline_years = [2020, 2021]
+    monthly_comp = calculate_monthly_precipitation_comparison(
+        sample_weather_data, 1990, baseline_years
+    )
+    assert monthly_comp.empty
+
+def test_compare_years(sample_weather_data):
+    comp = compare_years(sample_weather_data, 2020, 2021)
+    assert not comp.empty
+    assert 'precip_2020' in comp.columns
+    assert 'precip_2021' in comp.columns
+    assert 'difference_mm' in comp.columns
+    assert len(comp) == 12
+
+
+def test_monthly_precip_zero_climatology_returns_nan(sample_weather_data):
+    df = sample_weather_data.copy()
+    df.loc[df["year"].isin([2020, 2021]) & (df["month"] == 7), "precipitation_sum"] = 0.0
+    comp = calculate_monthly_precipitation_comparison(df, 2022, [2020, 2021])
+    july = comp[comp["month"] == 7].iloc[0]
+    assert np.isnan(july["percent_diff"])
+    assert np.isfinite(july["difference_mm"])
+
+
+def test_compare_years_zero_base_returns_nan(sample_weather_data):
+    df = sample_weather_data.copy()
+    df.loc[(df["year"] == 2020) & (df["month"] == 8), "precipitation_sum"] = 0.0
+    comp = compare_years(df, 2020, 2021)
+    aug = comp[comp["month"] == 8].iloc[0]
+    assert np.isnan(aug["percent_diff"])
+
+
+def test_calculate_annual_summary_partial_year_uses_ytd_baseline(sample_weather_data):
+    # Keep only January 2022 (31 days, constant 5 mm/day -> 155 mm)
+    df = sample_weather_data[
+        (sample_weather_data["year"] < 2022)
+        | ((sample_weather_data["year"] == 2022) & (sample_weather_data["month"] == 1))
+    ].copy()
+    summary = calculate_annual_summary(df, 2022, [2020, 2021], threshold=25.0)
+    assert summary is not None
+    assert summary["is_partial"] is True
+    assert summary["observed_days"] == 31
+    assert summary["expected_days"] == 365
+    assert np.isclose(summary["total_precip"], 155.0)
+    assert np.isclose(summary["normal_total_precip"], 155.0)
+    assert np.isclose(summary["precip_pct_diff"], 0.0)
+
+
+def test_calculate_annual_summary_full_year(sample_weather_data):
+    summary = calculate_annual_summary(sample_weather_data, 2022, [2020, 2021], threshold=24.5)
+    assert summary is not None
+    assert summary["is_partial"] is False
+    assert summary["observed_days"] == 365
+    assert summary["hot_days"] > 0
+
+
+def test_get_partial_months(sample_weather_data):
+    df_2022 = sample_weather_data[
+        (sample_weather_data["year"] == 2022)
+        & (sample_weather_data["date"] <= "2022-03-10")
+    ].copy()
+    partial = get_partial_months(df_2022)
+    assert partial == {3: (10, 31)}
+
+
