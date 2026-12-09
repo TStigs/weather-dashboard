@@ -6,7 +6,7 @@ Historical daily weather data is sourced from the **Open-Meteo Historical Weathe
 
 ---
 
-## ✨ Features
+## Features
 
 - **Multi-City Coverage**: Victoria, Vancouver, Calgary, Toronto, Halifax, and Penticton.
 - **Climatology Norms**: Compare daily mean temperature (with min–max range shading) and 7-day smoothed precipitation against configurable historical baseline ranges (default `1980–2019`).
@@ -18,7 +18,7 @@ Historical daily weather data is sourced from the **Open-Meteo Historical Weathe
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 weather-dashboard/
@@ -43,7 +43,7 @@ weather-dashboard/
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Prerequisites
 - Python 3.10+ installed on your system.
@@ -70,7 +70,7 @@ The dashboard automatically caches loaded CSVs keyed by file modification time, 
 
 ---
 
-## 🔄 Updating Weather Data
+## Updating Weather Data
 
 Data ingestion runs offline rather than from the Streamlit UI. Always run `src.ingestion` as a module from the repository root:
 
@@ -97,7 +97,7 @@ python -m src.ingestion --force --no-cache
 
 ---
 
-## 🧪 Running Tests
+## Running Tests
 
 Install dev dependencies and run the core test suite:
 
@@ -108,7 +108,7 @@ pytest tests/test_statistics.py tests/test_validation.py tests/test_ingestion.py
 
 ---
 
-## 🛠️ Methodology & Limitations
+## Methodology
 
 - **Source**: [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5 reanalysis, ~5-day publication lag).
 - **Missing Values**: Unpublished trailing rows are trimmed prior to validation; short internal gaps (up to 3 consecutive days) are linearly interpolated without edge extrapolation.
