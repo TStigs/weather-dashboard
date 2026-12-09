@@ -1,4 +1,4 @@
-# Weather Analytics Dashboard 🌤️📊
+# Weather Analytics Dashboard 
 
 A read-only, interactive Streamlit web application for exploring decadal climate patterns, temperature anomalies, monthly precipitation norms, and extreme heat events (1980 – Present) across Canadian cities.
 
