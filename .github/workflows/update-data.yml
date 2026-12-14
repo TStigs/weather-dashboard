@@ -2,8 +2,11 @@ name: Update Weather Data
 
 on:
   schedule:
-    # Run weekly every Monday at 14:00 UTC (7:00 AM UTC-7 / Victoria, BC)
-    - cron: "0 14 * * 1"
+    # Run weekly every Monday at 14:17 UTC (7:17 AM UTC-7 / Victoria, BC)
+    # Off-:00 minute avoids GitHub Actions top-of-the-hour queue drops;
+    # 14:47 UTC is an idempotent fallback if the first slot is dropped.
+    - cron: "17 14 * * 1"
+    - cron: "47 14 * * 1"
   workflow_dispatch:
     inputs:
       force:
@@ -22,23 +25,24 @@ concurrency:
 jobs:
   update-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: |
-            requirements.txt
+            requirements-ingest.txt
             requirements-dev.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
+          pip install -r requirements-ingest.txt -r requirements-dev.txt
 
       - name: Run weather data ingestion
         run: |
@@ -52,7 +56,7 @@ jobs:
         run: python -m src.ingestion --check
 
       - name: Run core unit tests
-        run: pytest tests/test_statistics.py tests/test_validation.py tests/test_ingestion.py
+        run: python -m pytest tests/test_statistics.py tests/test_validation.py tests/test_ingestion.py
 
       - name: Commit and push updated CSV datasets
         run: |

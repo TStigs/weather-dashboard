@@ -28,7 +28,9 @@ weather-dashboard/
 ├── .streamlit/
 │   └── config.toml          # Streamlit dark theme configuration
 ├── app.py                   # Read-only Streamlit dashboard UI
+├── pytest.ini               # Pytest import path configuration
 ├── requirements.txt         # Core & Streamlit runtime dependencies
+├── requirements-ingest.txt  # Slim dependencies for offline/CI ingestion
 ├── requirements-dev.txt     # Test dependencies
 ├── src/
 │   ├── ingestion.py         # Open-Meteo Archive fetcher, atomic CSV writer & CLI
@@ -89,7 +91,7 @@ python -m src.ingestion --force --no-cache
 ```
 
 ### Automated Weekly Updates (GitHub Actions)
-[`.github/workflows/update-data.yml`](.github/workflows/update-data.yml) runs automatically every **Monday at 7:00 AM UTC-7 (14:00 UTC)** (and can be triggered manually from the **Actions** tab via **Run workflow**). It uses GitHub's built-in `GITHUB_TOKEN` (no extra secrets required), skips local cache/log files, verifies CSV integrity and unit tests, and commits changes only under `data/*.csv`.
+[`.github/workflows/update-data.yml`](.github/workflows/update-data.yml) runs automatically every **Monday at 7:17 AM UTC-7 (14:17 UTC)**, with an idempotent fallback slot at **7:47 AM UTC-7 (14:47 UTC)** to guard against GitHub Actions schedule drops, and can be triggered manually from the **Actions** tab via **Run workflow**. It uses GitHub's built-in `GITHUB_TOKEN` (no extra secrets required), installs slim ingestion dependencies, skips local cache/log files, verifies CSV integrity and unit tests, and commits changes only under `data/*.csv`.
 
 ### Adding a New City
 1. Add the city's `latitude`, `longitude`, and `timezone` entry to `CITIES` in `src/ingestion.py`.
